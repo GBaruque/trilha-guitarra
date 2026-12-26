@@ -8,6 +8,7 @@ import { qBarOf, qDegreeAt, qHearBend, qHearChange, qMarkRoots, qPentaNotes, qSh
 import { qChordNotes, qDegreeOf, qHearInterval, qHearProgression, qHearTriad, qNameChord, qNameInterval, qNoteAtInterval, qRelative, qSignature, qTranspose, qWriteField, qWriteMajor } from '../exam/generators/level3'
 import { analysisQuestions, qBorrowedChord, qDegree7, qField7, qFindBorrowed, qHarmonicV, qHearBorrowed, qHearSeventh, qMinorField, qRaisedNote, qSeventhNotes } from '../exam/generators/level4'
 import { qArpeggio, qCharacteristic, qGuideTones, qHearChordTone, qHearMode, qModeForVamp, qModeScale, qParent, qScaleForChord } from '../exam/generators/level5'
+import { qCommonCount, qNewKey, qPivot, qReharm, qResolveSecDom, qSameFunction, qWriteSecDom } from '../exam/generators/level6'
 import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
@@ -35,6 +36,8 @@ export const TRAINERS: { id: string; title: string; level: number; gens: Gen[] }
   { id: 'arpejos', title: 'Arpejos e notas-guia', level: 5, gens: [qArpeggio, qGuideTones] },
   { id: 'modos', title: 'Modos e escolha de escala', level: 5, gens: [qParent, qCharacteristic, qModeScale, qScaleForChord, qModeForVamp] },
   { id: 'ouvido-5', title: 'Ouvido: modos e notas do acorde', level: 5, gens: [qHearMode, qHearChordTone] },
+  { id: 'secundarios', title: 'Dominantes secundários', level: 6, gens: [qWriteSecDom, qResolveSecDom] },
+  { id: 'modulacao', title: 'Modulação e rearmonização', level: 6, gens: [qPivot, qCommonCount, qNewKey, qReharm, qSameFunction] },
 ]
 
 export function TrainerList() {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { playBlues, playNote, playProgression, startMetronome, stopAll } from '../audio/engine'
-import { chordEquals, progression, PROGRESSIONS } from '../theory/harmony'
+import { chordEquals, harmonicField, progression, PROGRESSIONS, secondaryDominant, SEC_TARGETS } from '../theory/harmony'
 import { usePitch, useRecorder, type PitchReading } from '../audio/mic'
 import { advanceSequence, StableNoteTracker, type SequenceProgress } from '../audio/noteTracker'
 import Tab from '../components/Tab'
@@ -214,7 +214,12 @@ function EarCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart: (
     if (!(await onStart())) return
     const rng = seeded(newSeed())
     done.current = false
-    setTarget(progression(pick(rng, EAR_KEYS), pick(rng, PROGRESSIONS).degrees))
+    const key = pick(rng, EAR_KEYS)
+    if (item.earKind === 'secondary') {
+      const t = pick(rng, SEC_TARGETS)
+      const f = harmonicField(key)
+      setTarget([f[0], secondaryDominant(key, t), f[t], t === 4 ? f[0] : f[4]])
+    } else setTarget(progression(key, pick(rng, PROGRESSIONS).degrees))
     setAnswers(['', '', '', ''])
     setEndsAt(Date.now() + (item.earMinutes ?? 10) * 60_000)
   }

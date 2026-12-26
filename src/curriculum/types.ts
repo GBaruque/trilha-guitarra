@@ -35,6 +35,8 @@ export interface PracticalItem {
   rubric: RubricId[]
   /** para mode=ear: minutos para tirar a progressão */
   earMinutes?: number
+  /** secondary: a progressão inclui um dominante secundário resolvendo */
+  earKind?: 'diatonic' | 'secondary'
   /** acompanhamento durante a gravação */
   backing?: { kind: 'metronome' } | { kind: 'blues'; key: string; quickChange: boolean } | { kind: 'progression'; chords: string[] }
 }

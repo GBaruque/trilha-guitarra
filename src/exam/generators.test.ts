@@ -27,7 +27,7 @@ function correctResponse(q: Question): Response {
 }
 
 describe('provas geradas', () => {
-  for (const level of [1, 2, 3, 4, 5]) {
+  for (const level of [1, 2, 3, 4, 5, 6]) {
     it(`nível ${level}: toda resposta certa é aceita e resposta vazia é recusada (50 provas)`, () => {
       for (let seed = 1; seed <= 50; seed++) {
         const exam = buildTheoryExam(level, seed)
