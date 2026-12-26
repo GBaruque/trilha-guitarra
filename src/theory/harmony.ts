@@ -25,6 +25,7 @@ export const INTERVALS: Interval[] = [
   I('6m', 'sexta menor', 5, 8),
   I('6M', 'sexta maior', 5, 9),
   I('7m', 'sétima menor', 6, 10),
+  I('7d', 'sétima diminuta', 6, 9),
   I('7M', 'sétima maior', 6, 11),
   I('8J', 'oitava justa', 7, 12),
 ]
@@ -90,7 +91,7 @@ export function relativeMinor(root: string): string {
 
 // ---------- acordes ----------
 
-export type ChordQuality = 'maj' | 'min' | 'dim' | 'aug' | 'sus2' | 'sus4' | 'add9'
+export type ChordQuality = 'maj' | 'min' | 'dim' | 'aug' | 'sus2' | 'sus4' | 'add9' | 'maj7' | 'm7' | 'dom7' | 'm7b5' | 'dim7'
 
 export const CHORD_FORMULAS: Record<ChordQuality, { suffix: string; label: string; intervals: string[] }> = {
   maj: { suffix: '', label: 'maior', intervals: ['3M', '5J'] },
@@ -100,6 +101,11 @@ export const CHORD_FORMULAS: Record<ChordQuality, { suffix: string; label: strin
   sus2: { suffix: 'sus2', label: 'sus2', intervals: ['2M', '5J'] },
   sus4: { suffix: 'sus4', label: 'sus4', intervals: ['4J', '5J'] },
   add9: { suffix: 'add9', label: 'add9', intervals: ['3M', '5J', '2M'] },
+  maj7: { suffix: 'maj7', label: 'maior com sétima maior', intervals: ['3M', '5J', '7M'] },
+  m7: { suffix: 'm7', label: 'menor com sétima', intervals: ['3m', '5J', '7m'] },
+  dom7: { suffix: '7', label: 'dominante (maior com sétima menor)', intervals: ['3M', '5J', '7m'] },
+  m7b5: { suffix: 'm7(b5)', label: 'meio-diminuto', intervals: ['3m', '5d', '7m'] },
+  dim7: { suffix: 'dim7', label: 'diminuto com sétima diminuta', intervals: ['3m', '5d', '7d'] },
 }
 
 export function chordNotes(root: string, q: ChordQuality): string[] {
@@ -122,9 +128,11 @@ export function parseChord(s: string): ParsedChord | null {
   const map: Record<string, ChordQuality> = {
     '': 'maj', maj: 'maj', m: 'min', min: 'min', '-': 'min', dim: 'dim', '°': 'dim', 'm(b5)': 'dim', mb5: 'dim',
     aug: 'aug', '+': 'aug', '(#5)': 'aug', '#5': 'aug', sus2: 'sus2', sus4: 'sus4', sus: 'sus4', add9: 'add9', '(add9)': 'add9', add2: 'add9',
+    maj7: 'maj7', '7+': 'maj7', 'Δ': 'maj7', m7: 'm7', min7: 'm7', '-7': 'm7', '7': 'dom7',
+    'm7(b5)': 'm7b5', m7b5: 'm7b5', 'ø': 'm7b5', 'ø7': 'm7b5', dim7: 'dim7', '°7': 'dim7',
   }
-  // "M" maiúsculo sozinho = maior
-  const quality = m[2] === 'M' ? 'maj' : map[suf]
+  // caixa importa: "M" = maior, "M7"/"7M" = sétima maior, "m7" = menor com sétima
+  const quality = m[2] === 'M' ? 'maj' : m[2] === 'M7' || m[2] === '7M' ? 'maj7' : map[suf]
   if (!quality) return null
   const bass = m[3] ? parseNote(m[3]) ?? undefined : undefined
   return { root, quality, bass }
@@ -186,3 +194,55 @@ export function chordMidis(chord: string, base = 48): number[] {
   const root = base + mod12(letterPc(c.root.letter) + c.root.accidental)
   return [root, ...CHORD_FORMULAS[c.quality].intervals.map((n) => root + intervalByName(n)!.semitones + (c.quality === 'add9' && n === '2M' ? 12 : 0))]
 }
+
+// ---------- tétrades e tom menor ----------
+
+const FIELD7: ChordQuality[] = ['maj7', 'm7', 'm7', 'maj7', 'dom7', 'm7', 'm7b5']
+
+export function harmonicField7(root: string): string[] {
+  return majorScale(root).map((n, i) => chordName(n, FIELD7[i]))
+}
+
+const NAT_MINOR = [0, 2, 3, 5, 7, 8, 10]
+
+export function naturalMinorScale(root: string): string[] {
+  const r = parseNote(root)!
+  return NAT_MINOR.map((s, i) => formatNote(spellWithLetter(addLetters(r.letter, i), pcOf(r) + s)))
+}
+
+export function harmonicMinorScale(root: string): string[] {
+  const sc = naturalMinorScale(root)
+  const r = parseNote(root)!
+  sc[6] = formatNote(spellWithLetter(addLetters(r.letter, 6), pcOf(r) + 11))
+  return sc
+}
+
+export const MINOR_DEGREES = ['i', 'ii°', 'bIII', 'iv', 'v', 'bVI', 'bVII']
+const MINOR_FIELD: ChordQuality[] = ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj']
+
+export function minorField(root: string): string[] {
+  return naturalMinorScale(root).map((n, i) => chordName(n, MINOR_FIELD[i]))
+}
+
+/** V maior (com sétima) do menor harmônico. */
+export function harmonicMinorV7(root: string): string {
+  return chordName(naturalMinorScale(root)[4], 'dom7')
+}
+
+// ---------- análise com empréstimo modal ----------
+
+export interface DegreeDef {
+  label: string
+  borrowed: boolean
+  chord: (key: string) => string
+}
+
+export const ANALYSIS_DEGREES: DegreeDef[] = [
+  ...DEGREES.slice(0, 6).map((d, i) => ({ label: d, borrowed: false, chord: (k: string) => harmonicField(k)[i] })),
+  { label: 'bIII', borrowed: true, chord: (k) => minorField(k)[2] },
+  { label: 'iv', borrowed: true, chord: (k) => minorField(k)[3] },
+  { label: 'bVI', borrowed: true, chord: (k) => minorField(k)[5] },
+  { label: 'bVII', borrowed: true, chord: (k) => minorField(k)[6] },
+]
+
+export const normDegreeLabel = (s: string) => s.trim().replace(/♭/g, 'b').replace(/[°º]|dim$/, '')

@@ -95,3 +95,42 @@ describe('campo harmônico', () => {
     expect(progression('E', ['I', 'V', 'vi', 'IV'])).toEqual(['E', 'B', 'C#m', 'A'])
   })
 })
+
+import { harmonicField7, harmonicMinorScale, harmonicMinorV7, minorField, naturalMinorScale, ANALYSIS_DEGREES } from './harmony'
+
+describe('tétrades e tom menor', () => {
+  it('tétrades', () => {
+    expect(chordNotes('C', 'maj7')).toEqual(['C', 'E', 'G', 'B'])
+    expect(chordNotes('D', 'm7')).toEqual(['D', 'F', 'A', 'C'])
+    expect(chordNotes('G', 'dom7')).toEqual(['G', 'B', 'D', 'F'])
+    expect(chordNotes('B', 'm7b5')).toEqual(['B', 'D', 'F', 'A'])
+    expect(chordNotes('B', 'dim7')).toEqual(['B', 'D', 'F', 'Ab'])
+  })
+  it('cifras de tétrades', () => {
+    expect(parseChord('CM7')?.quality).toBe('maj7')
+    expect(parseChord('C7M')?.quality).toBe('maj7')
+    expect(parseChord('Cmaj7')?.quality).toBe('maj7')
+    expect(parseChord('Cm7')?.quality).toBe('m7')
+    expect(parseChord('G7')?.quality).toBe('dom7')
+    expect(parseChord('Bm7(b5)')?.quality).toBe('m7b5')
+    expect(parseChord('Bø')?.quality).toBe('m7b5')
+    expect(chordEquals('Cmaj7', 'C7M')).toBe(true)
+    expect(chordEquals('C7', 'Cmaj7')).toBe(false)
+  })
+  it('campo em tétrades', () => {
+    expect(harmonicField7('C')).toEqual(['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7(b5)'])
+  })
+  it('menor natural e harmônico', () => {
+    expect(naturalMinorScale('A')).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
+    expect(harmonicMinorScale('E')).toEqual(['E', 'F#', 'G', 'A', 'B', 'C', 'D#'])
+    expect(minorField('E')).toEqual(['Em', 'F#dim', 'G', 'Am', 'Bm', 'C', 'D'])
+    expect(harmonicMinorV7('A')).toBe('E7')
+  })
+  it('acordes emprestados em G', () => {
+    const byLabel = (l: string) => ANALYSIS_DEGREES.find((d) => d.label === l)!.chord('G')
+    expect(byLabel('bVII')).toBe('F')
+    expect(byLabel('bVI')).toBe('Eb')
+    expect(byLabel('iv')).toBe('Cm')
+    expect(byLabel('bIII')).toBe('Bb')
+  })
+})

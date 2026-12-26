@@ -4,11 +4,13 @@ import type { Exam } from './types'
 import { level1Blocks } from './generators/level1'
 import { level2Blocks } from './generators/level2'
 import { level3Blocks } from './generators/level3'
+import { level4Blocks } from './generators/level4'
 
 const BUILDERS: Record<number, (rng: Rng) => Exam['blocks']> = {
   1: level1Blocks,
   2: level2Blocks,
   3: level3Blocks,
+  4: level4Blocks,
 }
 
 export const levelsWithExams = Object.keys(BUILDERS).map(Number)
