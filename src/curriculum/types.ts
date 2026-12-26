@@ -1,0 +1,58 @@
+import type { FretboardSpec } from '../exam/types'
+
+export type Section =
+  | { type: 'h'; text: string }
+  | { type: 'p'; text: string }
+  | { type: 'list'; items: string[] }
+  | { type: 'tip'; text: string }
+  | { type: 'tab'; title: string; text: string }
+  | { type: 'fretboard'; title: string; spec: FretboardSpec }
+  | { type: 'pentaShape'; title: string; key: string; shape: number; showDegrees?: boolean }
+  | { type: 'trainer'; id: string; label: string }
+
+export interface Module {
+  id: string
+  title: string
+  summary: string
+  sections: Section[]
+}
+
+export type RubricId = 'tempo' | 'limpeza' | 'andamento' | 'afinacao' | 'dinamica'
+
+export interface PracticalItem {
+  id: string
+  title: string
+  instructions: string[]
+  /** notes: microfone confere sequência; bends: microfone confere afinação; record: gravação + rubrica */
+  mode: 'notes' | 'bends' | 'record'
+  bpm?: number
+  tab?: string
+  /** para mode=notes: classes de altura esperadas em ordem e tempo limite */
+  sequence?: { pcs: number[]; labels: string[]; limitSec: number }
+  /** para mode=bends: quantidade e tolerância em cents */
+  bends?: { count: number; toleranceCents: number }
+  rubric: RubricId[]
+  /** acompanhamento durante a gravação */
+  backing?: { kind: 'metronome' } | { kind: 'blues'; key: string; quickChange: boolean }
+}
+
+export interface Application {
+  title: string
+  instructions: string[]
+  checklist: string[]
+  needsText: boolean
+}
+
+export interface Level {
+  id: number
+  title: string
+  short: string
+  weeks: string
+  goal: string
+  prerequisite: string
+  modules: Module[]
+  practical: PracticalItem[]
+  application?: Application
+  hasTheory: boolean
+  theoryBlocks?: { id: string; title: string; detail: string }[]
+}
