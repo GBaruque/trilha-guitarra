@@ -2,7 +2,7 @@
 import { PitchDetector } from 'pitchy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { freqToMidi } from '../theory/notes'
-import { getInputId, onDeviceChange } from './devices'
+import { getInputId, inputChain, onInputChange } from './devices'
 
 export interface PitchReading {
   freq: number
@@ -19,7 +19,7 @@ const MIN_RMS = 0.003
 let sharedStream: Promise<MediaStream> | null = null
 
 // Trocar a entrada solta o stream antigo; o próximo pedido abre a nova.
-onDeviceChange(() => {
+onInputChange(() => {
   const old = sharedStream
   sharedStream = null
   old?.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {})
@@ -65,10 +65,10 @@ export function usePitch(onReading: (r: PitchReading | null) => void) {
       const stream = await getMicStream()
       const ctx = new AudioContext()
       await ctx.resume()
-      const src = ctx.createMediaStreamSource(stream)
+      const chain = inputChain(ctx, stream)
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 4096
-      src.connect(analyser)
+      chain.node.connect(analyser)
       const buf = new Float32Array(analyser.fftSize)
       const detector = PitchDetector.forFloat32Array(analyser.fftSize)
       detector.minVolumeAbsolute = MIN_RMS
@@ -94,7 +94,7 @@ export function usePitch(onReading: (r: PitchReading | null) => void) {
       raf = requestAnimationFrame(loop)
       stopRef.current = () => {
         cancelAnimationFrame(raf)
-        src.disconnect()
+        chain.dispose()
         ctx.close()
         setListening(false)
         setLevel(0)
@@ -120,13 +120,21 @@ export function useRecorder() {
 
   const start = useCallback(async () => {
     try {
-      const stream = await getMicStream()
-      const r = new MediaRecorder(stream)
+      const raw = await getMicStream()
+      // Grava já com o ganho extra da página Áudio.
+      const ctx = new AudioContext()
+      await ctx.resume()
+      const chain = inputChain(ctx, raw)
+      const dest = ctx.createMediaStreamDestination()
+      chain.node.connect(dest)
+      const r = new MediaRecorder(dest.stream)
       const chunks: Blob[] = []
       r.ondataavailable = (e) => chunks.push(e.data)
       r.onstop = () => {
         setBlob(new Blob(chunks, { type: r.mimeType }))
         setRecording(false)
+        chain.dispose()
+        ctx.close()
       }
       rec.current = r
       setBlob(null)

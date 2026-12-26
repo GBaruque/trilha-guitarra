@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { canChooseOutput, setInputId, setOutputId, useAudioDevices } from '../audio/devices'
+import { canChooseOutput, getGainDb, getMonitor, MAX_GAIN_DB, setGainDb, setInputId, setMonitor, setOutputId, useAudioDevices } from '../audio/devices'
 import { playNote } from '../audio/engine'
 import { usePitch } from '../audio/mic'
 
@@ -8,7 +8,7 @@ import { usePitch } from '../audio/mic'
 export function LevelMeter({ level, active }: { level: number; active: boolean }) {
   const db = level > 0 ? 20 * Math.log10(level) : -100
   const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100))
-  const state = !active ? 'desligado' : db < -50 ? 'sem sinal' : db < -36 ? 'sinal fraco' : db > -3 ? 'muito alto' : 'bom'
+  const state = !active ? 'desligado' : db < -55 ? 'sem sinal' : db < -42 ? 'sinal fraco' : db > -3 ? 'muito alto' : 'bom'
   return (
     <div className="level">
       <div className="level-bar"><div className={`level-fill ${state === 'bom' ? 'ok' : ''}`} style={{ width: `${pct}%` }} /></div>
@@ -20,6 +20,8 @@ export function LevelMeter({ level, active }: { level: number; active: boolean }
 export default function AudioPage() {
   const dev = useAudioDevices()
   const [note, setNote] = useState<string | null>(null)
+  const [gainDb, setGain] = useState(getGainDb())
+  const [monitor, setMon] = useState(getMonitor())
   const mic = usePitch((r) => setNote(r ? `${r.freq.toFixed(1)} Hz` : null))
 
   const start = async () => {
@@ -44,6 +46,18 @@ export default function AudioPage() {
       </p>
       {mic.error && <p className="fail">{mic.error}</p>}
       <LevelMeter level={mic.level} active={mic.listening} />
+      <p>
+        <label>
+          Ganho extra: +{gainDb} dB{' '}
+          <input type="range" min={0} max={MAX_GAIN_DB} step={1} value={gainDb} onChange={(e) => { setGain(+e.target.value); setGainDb(+e.target.value) }} />
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" checked={monitor} onChange={(e) => { setMon(e.target.checked); setMonitor(e.target.checked) }} /> Ouvir a entrada (retorno pelo navegador, com atraso)
+        </label>
+      </p>
+      <p className="muted">Prefira subir o ganho na interface: o ganho extra aumenta também o ruído. Ele vale para o afinador, as provas práticas e as gravações. Se a interface tem botão de monitoramento direto, use ele em vez do retorno pelo navegador, porque não tem atraso. Use fone para o retorno não microfonar.</p>
       <p className="muted">Nota detectada: {mic.listening ? note ?? '–' : '–'}</p>
       <p className="muted">Toque uma corda solta. O nível deve ficar em "bom" e a frequência aparecer. Se a lista só mostra "Entrada 1, 2…", clique em Testar entrada uma vez e permita o microfone.</p>
 
