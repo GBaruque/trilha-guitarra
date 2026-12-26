@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import Fretboard from '../components/Fretboard'
 import ModuleFixation from '../components/ModuleFixation'
+import ChordDiagram from '../components/ChordDiagram'
+import { openChord } from '../theory/openChords'
 import PentaShape from '../components/PentaShape'
 import Tab from '../components/Tab'
 import { getLevel } from '../curriculum'
@@ -49,6 +51,13 @@ export default function ModulePage() {
             return <figure key={i}><figcaption>{s.title}</figcaption><PentaShape keyName={s.key} shape={s.shape} showDegrees={s.showDegrees} /></figure>
           case 'scale':
             return <figure key={i}><figcaption>{s.title}</figcaption><Fretboard spec={{ fromFret: Math.max(0, s.fromFret - 1), toFret: s.toFret + 1, marks: scaleMarks(s.key, s.fromFret, s.toFret) }} /></figure>
+          case 'chords':
+            return (
+              <div key={i}>
+                {s.title && <p className="muted">{s.title}</p>}
+                <div className="chord-grid">{s.names.map((n) => openChord(n)).filter((c) => !!c).map((c) => <ChordDiagram key={c.name} chord={c} />)}</div>
+              </div>
+            )
           case 'trainer':
             return <p key={i}><Link className="button" to={s.id === 'metronomo' ? '/ferramentas/metronomo' : s.id === 'backing' ? '/ferramentas/backing' : `/treinos/${s.id}`}>{s.label}</Link></p>
         }

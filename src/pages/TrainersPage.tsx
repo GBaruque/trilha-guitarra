@@ -9,15 +9,18 @@ import { qChordNotes, qDegreeOf, qHearInterval, qHearProgression, qHearTriad, qN
 import { analysisQuestions, qBorrowedChord, qDegree7, qField7, qFindBorrowed, qHarmonicV, qHearBorrowed, qHearSeventh, qMinorField, qRaisedNote, qSeventhNotes } from '../exam/generators/level4'
 import { qArpeggio, qCharacteristic, qGuideTones, qHearChordTone, qHearMode, qModeForVamp, qModeScale, qParent, qScaleForChord } from '../exam/generators/level5'
 import { qCommonCount, qNewKey, qPivot, qReharm, qResolveSecDom, qSameFunction, qWriteSecDom } from '../exam/generators/level6'
+import { qHearMajorMinorOpen, qOpenChordFinger, qWhichOpenChord } from '../exam/generators/level0'
 import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
 import { centsBetween, midiToFreq, pcName } from '../theory/notes'
 import { LevelMeter } from './AudioPage'
+import { ChordSwitchTrainer } from './ChordSwitchTrainer'
 
 type Gen = (rng: Rng, id: string) => Question
 
 export const TRAINERS: { id: string; title: string; level: number; gens: Gen[] }[] = [
+  { id: 'acordes-abertos', title: 'Acordes abertos: formas e som', level: 0, gens: [qWhichOpenChord, qWhichOpenChord, qOpenChordFinger, qHearMajorMinorOpen] },
   { id: 'nota-no-braco', title: 'Nota no braço (cordas 6 e 5)', level: 1, gens: [qNoteAt, qNoteAt, qFindNote] },
   { id: 'tom-semitom', title: 'Tom, semitom e enarmonia', level: 1, gens: [qStep, qSemitones, qEnharmonic] },
   { id: 'ritmo', title: 'Ritmo e ditado rítmico', level: 1, gens: [qDictation, qSum, qHowMany, qComplete] },
@@ -48,8 +51,9 @@ export function TrainerList() {
       <p>Os treinos não contam para a aprovação: são para praticar sem tempo e com correção na hora. Use até acertar mais de 90% com folga antes de fazer a prova.</p>
       <ul className="modules">
         {TRAINERS.map((t) => (
-          <li key={t.id}><Link to={`/treinos/${t.id}`}><strong>{t.title}</strong></Link> <span className="muted">· nível {t.level}</span></li>
+          <li key={t.id}><Link to={`/treinos/${t.id}`}><strong>{t.title}</strong></Link> <span className="muted">· {t.level === 0 ? "diagnóstico" : `nível ${t.level}`}</span></li>
         ))}
+        <li><Link to="/treinos/troca"><strong>Troca de acordes no tempo</strong></Link> <span className="muted">· diagnóstico</span></li>
         <li><Link to="/treinos/bend"><strong>Bend afinado com microfone</strong></Link> <span className="muted">· nível 2</span></li>
         <li><Link to="/ferramentas/afinador"><strong>Afinador e detector de nota</strong></Link></li>
       </ul>
@@ -59,6 +63,11 @@ export function TrainerList() {
 
 export function Trainer() {
   const id = useParams().trainerId
+  // key: trocar de treino pela URL recria o estado (questão, placar)
+  return <TrainerView key={id} id={id} />
+}
+
+function TrainerView({ id }: { id?: string }) {
   const t = TRAINERS.find((x) => x.id === id)
   const rng = useMemo(() => seeded(newSeed()), [])
   const [n, setN] = useState(0)
@@ -66,6 +75,7 @@ export function Trainer() {
   const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(null)
   const [score, setScore] = useState({ right: 0, total: 0 })
   if (id === 'bend') return <BendTrainer />
+  if (id === 'troca') return <ChordSwitchTrainer />
   if (!t || !q) return <p>Treino não encontrado.</p>
 
   const onSubmit = (r: Response) => {

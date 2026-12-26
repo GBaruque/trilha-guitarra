@@ -17,6 +17,20 @@ export const QUIZ_SIZE = 8
 export const QUIZ_PASS = 7
 
 export const PRACTICE: Record<string, ModulePractice> = {
+  '0.1': {
+    quiz: ['acordes-abertos'],
+    tasks: [
+      { text: 'Forme cada um dos 7 acordes e toque corda por corda até todas soarem limpas.', minutes: 10 },
+      { text: 'Para cada acorde: forme, tire a mão, forme de novo, 10 vezes seguidas.', minutes: 10 },
+    ],
+  },
+  '0.2': {
+    tasks: [
+      { text: 'Exercício de 1 minuto com os pares C–Am, Am–E, Em–G, D–A e G–C. Anote quantas trocas fez em cada.', minutes: 10 },
+      { text: 'No treino de troca no tempo: G, C, D e Em, 4 tempos cada, a 60 BPM, 2 minutos sem parar.', minutes: 5, bpm: 60 },
+      { text: 'Os 7 acordes na ordem da prova (G C D Em Am E A), 4 tempos cada, a 70 BPM, 2 minutos sem parar.', minutes: 5, bpm: 70 },
+    ],
+  },
   '1.1': {
     quiz: ['nota-no-braco', 'tom-semitom'],
     tasks: [
