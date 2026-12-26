@@ -12,6 +12,7 @@ import { db } from '../db'
 import { pick, seeded } from '../exam/rng'
 import { newSeed } from '../exam/exams'
 import { midiAt, midiToFreq, pcName, centsBetween } from '../theory/notes'
+import { LevelMeter } from './AudioPage'
 
 export const RUBRIC: Record<RubricId, { title: string; pass: string; fail: string }> = {
   tempo: { title: 'Tempo', pass: 'As notas caem no clique do começo ao fim, sem acelerar nem atrasar.', fail: 'Desvio audível de meio tempo ou mais, ou parei e recomecei.' },
@@ -94,6 +95,7 @@ function NotesCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart:
         <button className="primary" onClick={begin}>Começar tomada</button>
       )}
       {mic.error && <p className="fail">{mic.error}</p>}
+      {mic.listening && <LevelMeter level={mic.level} active />}
       <p className="muted">Toque cada nota bem separada. Abafe a nota anterior antes da próxima para o microfone não se confundir.</p>
     </div>
   )
@@ -175,6 +177,7 @@ function BendsCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart:
       </p>
       {measuring && <p>Agora: {live === null ? '…' : `${live > 0 ? '+' : ''}${Math.round(live)} cents`}</p>}
       {mic.error && <p className="fail">{mic.error}</p>}
+      {mic.listening && <LevelMeter level={mic.level} active />}
       <p className="muted">Cada bend é medido uma vez. Tolerância: ±{toleranceCents} cents.</p>
     </div>
   )

@@ -1,5 +1,6 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import ApplicationPage from './pages/ApplicationPage'
+import AudioPage from './pages/AudioPage'
 import ExamPage from './pages/ExamPage'
 import HomePage from './pages/HomePage'
 import LevelPage from './pages/LevelPage'
@@ -19,6 +20,7 @@ export default function App() {
           <NavLink to="/ferramentas/metronomo">Metrônomo</NavLink>
           <NavLink to="/ferramentas/backing">Backing</NavLink>
           <NavLink to="/ferramentas/afinador">Afinador</NavLink>
+          <NavLink to="/ferramentas/audio">Áudio</NavLink>
           <NavLink to="/progresso">Progresso</NavLink>
         </nav>
       </header>
@@ -36,6 +38,7 @@ export default function App() {
           <Route path="/ferramentas/metronomo" element={<MetronomePage />} />
           <Route path="/ferramentas/backing" element={<BackingPage />} />
           <Route path="/ferramentas/afinador" element={<TunerPage />} />
+          <Route path="/ferramentas/audio" element={<AudioPage />} />
           <Route path="/progresso" element={<ProgressPage />} />
           <Route path="*" element={<p>Página não encontrada.</p>} />
         </Routes>

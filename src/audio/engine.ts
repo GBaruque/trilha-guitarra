@@ -4,6 +4,7 @@ import { fig } from '../exam/generators/rhythm'
 import { midiToFreq, parseNote, pcOf } from '../theory/notes'
 import { twelveBar, type BluesDegree } from '../theory/scales'
 import { chordMidis } from '../theory/harmony'
+import { applySink, onDeviceChange } from './devices'
 
 let clickHi: Tone.Synth | null = null
 let clickLo: Tone.Synth | null = null
@@ -15,8 +16,15 @@ let snare: Tone.NoiseSynth | null = null
 let hat: Tone.MetalSynth | null = null
 let lead: Tone.Synth | null = null
 
+let sinkSet = false
+
 export async function ensureAudio() {
   await Tone.start()
+  if (!sinkSet) {
+    sinkSet = true
+    await applySink(Tone.getContext().rawContext)
+    onDeviceChange(() => void applySink(Tone.getContext().rawContext))
+  }
   if (clickHi) return
   clickHi = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.05, sustain: 0, release: 0.01 } }).toDestination()
   clickLo = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.01 } }).toDestination()

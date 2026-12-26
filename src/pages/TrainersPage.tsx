@@ -13,6 +13,7 @@ import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
 import { centsBetween, midiToFreq, pcName } from '../theory/notes'
+import { LevelMeter } from './AudioPage'
 
 type Gen = (rng: Rng, id: string) => Question
 
@@ -130,6 +131,7 @@ function BendTrainer() {
         {mic.listening ? <button onClick={mic.stop}>Parar microfone</button> : <button className="primary" onClick={mic.start}>Ligar microfone</button>}
       </p>
       {mic.error && <p className="fail">{mic.error}</p>}
+      <LevelMeter level={mic.level} active={mic.listening} />
       <CentsMeter cents={cents} ok={inTol} />
     </section>
   )
@@ -159,6 +161,8 @@ export function TunerPage() {
       <p>Afinação padrão: E2 A2 D3 G3 B3 E4 (corda 6 para a 1).</p>
       {mic.listening ? <button onClick={mic.stop}>Parar</button> : <button className="primary" onClick={mic.start}>Ligar microfone</button>}
       {mic.error && <p className="fail">{mic.error}</p>}
+      <LevelMeter level={mic.level} active={mic.listening} />
+      <p className="muted">Nada aparece? Escolha a entrada da sua interface na página <Link to="/ferramentas/audio">Áudio</Link>.</p>
       <p className="tuner-note">{r ? r.name : '–'}</p>
       <CentsMeter cents={r ? r.cents : null} ok={!!r && Math.abs(r.cents) <= 5} />
       {r && <p className="muted center">{r.freq.toFixed(1)} Hz</p>}
