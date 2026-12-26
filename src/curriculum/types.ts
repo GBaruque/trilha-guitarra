@@ -8,6 +8,7 @@ export type Section =
   | { type: 'tab'; title: string; text: string }
   | { type: 'fretboard'; title: string; spec: FretboardSpec }
   | { type: 'pentaShape'; title: string; key: string; shape: number; showDegrees?: boolean }
+  | { type: 'scale'; title: string; key: string; fromFret: number; toFret: number }
   | { type: 'trainer'; id: string; label: string }
 
 export interface Module {
@@ -23,8 +24,8 @@ export interface PracticalItem {
   id: string
   title: string
   instructions: string[]
-  /** notes: microfone confere sequência; bends: microfone confere afinação; record: gravação + rubrica */
-  mode: 'notes' | 'bends' | 'record'
+  /** notes: microfone confere sequência; bends: microfone confere afinação; record: gravação + rubrica; ear: tirar progressão de ouvido */
+  mode: 'notes' | 'bends' | 'record' | 'ear'
   bpm?: number
   tab?: string
   /** para mode=notes: classes de altura esperadas em ordem e tempo limite */
@@ -32,6 +33,8 @@ export interface PracticalItem {
   /** para mode=bends: quantidade e tolerância em cents */
   bends?: { count: number; toleranceCents: number }
   rubric: RubricId[]
+  /** para mode=ear: minutos para tirar a progressão */
+  earMinutes?: number
   /** acompanhamento durante a gravação */
   backing?: { kind: 'metronome' } | { kind: 'blues'; key: string; quickChange: boolean }
 }
