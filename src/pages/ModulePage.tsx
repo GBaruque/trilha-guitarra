@@ -3,6 +3,19 @@ import Fretboard from '../components/Fretboard'
 import PentaShape from '../components/PentaShape'
 import Tab from '../components/Tab'
 import { getLevel } from '../curriculum'
+import { majorScale } from '../theory/harmony'
+import { parseNote, pcAt, pcOf } from '../theory/notes'
+
+function scaleMarks(key: string, from: number, to: number) {
+  const pcs = majorScale(key).map((n) => pcOf(parseNote(n)!))
+  const marks = []
+  for (const string of [1, 2, 3, 4, 5, 6])
+    for (let fret = from; fret <= to; fret++) {
+      const d = pcs.indexOf(pcAt({ string, fret }))
+      if (d >= 0) marks.push({ string, fret, label: String(d + 1), root: d === 0 })
+    }
+  return marks
+}
 
 export default function ModulePage() {
   const { levelId, moduleId } = useParams()
@@ -32,6 +45,8 @@ export default function ModulePage() {
             return <figure key={i}><figcaption>{s.title}</figcaption><Fretboard spec={s.spec} /></figure>
           case 'pentaShape':
             return <figure key={i}><figcaption>{s.title}</figcaption><PentaShape keyName={s.key} shape={s.shape} showDegrees={s.showDegrees} /></figure>
+          case 'scale':
+            return <figure key={i}><figcaption>{s.title}</figcaption><Fretboard spec={{ fromFret: Math.max(0, s.fromFret - 1), toFret: s.toFret + 1, marks: scaleMarks(s.key, s.fromFret, s.toFret) }} /></figure>
           case 'trainer':
             return <p key={i}><Link className="button" to={s.id === 'metronomo' ? '/ferramentas/metronomo' : s.id === 'backing' ? '/ferramentas/backing' : `/treinos/${s.id}`}>{s.label}</Link></p>
         }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playBend, playBlues, playRhythm, stopAll } from '../audio/engine'
+import { playBend, playBlues, playChord, playInterval, playProgression, playRhythm, stopAll } from '../audio/engine'
 import type { Question, Response } from '../exam/types'
 import Fretboard, { togglePos } from './Fretboard'
 
@@ -54,6 +54,9 @@ export default function QuestionView({ q, onSubmit, maxPlays = 3, submitLabel = 
     let secs = 2
     if (q.audio.kind === 'rhythm') secs = await playRhythm(q.audio.figures, q.audio.bpm)
     else if (q.audio.kind === 'blues') secs = await playBlues(q.audio.key, q.audio.quickChange, q.audio.bpm)
+    else if (q.audio.kind === 'interval') secs = await playInterval(q.audio.fromMidi, q.audio.toMidi)
+    else if (q.audio.kind === 'chord') secs = await playChord(q.audio.midis)
+    else if (q.audio.kind === 'progression') secs = await playProgression(q.audio.chords, q.audio.bpm)
     else {
       await playBend(q.audio.fromMidi, q.audio.toMidi)
       secs = 1.6
