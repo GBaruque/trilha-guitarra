@@ -10,7 +10,7 @@ function correctResponse(q: Question): Response {
   const e = q.expected
   switch (q.input.kind) {
     case 'text': {
-      const first = e.split(' ou ')[0].replace(/\s*\(.*\)$/, '')
+      const first = e.split(' ou ')[0].replace(/\s+\(.*\)$/, '')
       return { text: first }
     }
     case 'texts':
@@ -27,7 +27,7 @@ function correctResponse(q: Question): Response {
 }
 
 describe('provas geradas', () => {
-  for (const level of [1, 2, 3]) {
+  for (const level of [1, 2, 3, 4]) {
     it(`nível ${level}: toda resposta certa é aceita e resposta vazia é recusada (50 provas)`, () => {
       for (let seed = 1; seed <= 50; seed++) {
         const exam = buildTheoryExam(level, seed)

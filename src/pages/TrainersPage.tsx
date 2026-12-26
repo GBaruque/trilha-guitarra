@@ -6,6 +6,7 @@ import QuestionView from '../components/QuestionView'
 import { qDictation, qComplete, qEnharmonic, qFindNote, qNoteAt, qSemitones, qStep, qSum, qHowMany } from '../exam/generators/level1'
 import { qBarOf, qDegreeAt, qHearBend, qHearChange, qMarkRoots, qPentaNotes, qShape1Root, qWhichChord, qWrite12 } from '../exam/generators/level2'
 import { qChordNotes, qDegreeOf, qHearInterval, qHearProgression, qHearTriad, qNameChord, qNameInterval, qNoteAtInterval, qRelative, qSignature, qTranspose, qWriteField, qWriteMajor } from '../exam/generators/level3'
+import { analysisQuestions, qBorrowedChord, qDegree7, qField7, qFindBorrowed, qHarmonicV, qHearBorrowed, qHearSeventh, qMinorField, qRaisedNote, qSeventhNotes } from '../exam/generators/level4'
 import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
@@ -26,6 +27,10 @@ export const TRAINERS: { id: string; title: string; level: number; gens: Gen[] }
   { id: 'acordes', title: 'Montar e nomear acordes', level: 3, gens: [qChordNotes, qNameChord] },
   { id: 'campo', title: 'Campo harmônico e transposição', level: 3, gens: [qWriteField, qTranspose, qDegreeOf] },
   { id: 'ouvido', title: 'Ouvido: intervalos, tríades e progressões', level: 3, gens: [qHearInterval, qHearInterval, qHearTriad, qHearProgression] },
+  { id: 'tetrades', title: 'Tétrades e campo em tétrades', level: 4, gens: [qSeventhNotes, qField7, qDegree7] },
+  { id: 'menor', title: 'Tom menor', level: 4, gens: [qMinorField, qHarmonicV, qRaisedNote] },
+  { id: 'emprestimo', title: 'Empréstimo modal e análise', level: 4, gens: [qFindBorrowed, qBorrowedChord, (rng) => pick(rng, analysisQuestions(rng, 'x'))] },
+  { id: 'ouvido-4', title: 'Ouvido: tétrades e acordes emprestados', level: 4, gens: [qHearSeventh, qHearBorrowed] },
 ]
 
 export function TrainerList() {
