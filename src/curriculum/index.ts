@@ -5,14 +5,13 @@ import { level2 } from './level2'
 import { level3 } from './level3'
 import { level4 } from './level4'
 import { level5 } from './level5'
+import { level6 } from './level6'
 import type { Level } from './types'
 
-export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5]
+export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5, level6]
 
-/** Nível 6 ainda não estão no app: aparecem como "em breve". */
-export const UPCOMING = [
-  { id: 6, title: 'Avançado' },
-]
+/** Níveis planejados que ainda não estão no app (aparecem como "em breve"). */
+export const UPCOMING: { id: number; title: string }[] = []
 
 export const LEVEL_DEFS: LevelDef[] = LEVELS.map((l) => ({
   id: l.id,

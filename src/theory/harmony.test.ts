@@ -134,3 +134,27 @@ describe('tétrades e tom menor', () => {
     expect(byLabel('bIII')).toBe('Bb')
   })
 })
+
+import { chordContains, commonChords, normAnalysisLabel, secLabel, secondaryDominant } from './harmony'
+
+describe('nível 6', () => {
+  it('dominantes secundários', () => {
+    expect(secondaryDominant('C', 5)).toBe('E7')
+    expect(secondaryDominant('C', 4)).toBe('D7')
+    expect(secondaryDominant('G', 1)).toBe('E7')
+    expect(secondaryDominant('F', 2)).toBe('E7')
+    expect(secondaryDominant('Bb', 3)).toBe('Bb7')
+    expect(secLabel(5)).toBe('V7/vi')
+  })
+  it('acordes comuns entre tons', () => {
+    expect(commonChords('C', 'G')).toEqual(['C', 'Em', 'G', 'Am'])
+  })
+  it('acorde contém nota', () => {
+    expect(chordContains('Am', 'E')).toBe(true)
+    expect(chordContains('F', 'E')).toBe(false)
+  })
+  it('normaliza rótulos de análise', () => {
+    expect(normAnalysisLabel('V/vi')).toBe('V7/vi')
+    expect(normAnalysisLabel(' V7 / ii ')).toBe('V7/ii')
+  })
+})

@@ -246,3 +246,35 @@ export const ANALYSIS_DEGREES: DegreeDef[] = [
 ]
 
 export const normDegreeLabel = (s: string) => s.trim().replace(/♭/g, 'b').replace(/[°º]|dim$/, '')
+
+// ---------- dominantes secundários, pivôs e rearmonização ----------
+
+export const SEC_TARGETS = [1, 2, 3, 4, 5] // ii, iii, IV, V, vi
+
+/** V7 do grau `target` (índice 0..6) do tom: em C, V7/vi = E7. */
+export function secondaryDominant(key: string, target: number): string {
+  const root = majorScale(key)[target]
+  return chordName(noteAboveName(root, '5J'), 'dom7')
+}
+
+export const secLabel = (target: number) => `V7/${DEGREES[target].replace('°', '')}`
+
+export function commonChords(k1: string, k2: string): string[] {
+  const f2 = harmonicField(k2)
+  return harmonicField(k1).filter((c) => f2.some((d) => chordEquals(c, d)))
+}
+
+export function chordContains(chord: string, note: string): boolean {
+  const c = parseChord(chord)
+  const n = parseNote(note)
+  if (!c || !n) return false
+  return chordNotes(formatNote(c.root), c.quality).some((x) => pcOf(parseNote(x)!) === pcOf(n))
+}
+
+export const normAnalysisLabel = (s: string) =>
+  s
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/♭/g, 'b')
+    .replace(/[°º]/g, '')
+    .replace(/^V\//, 'V7/')
