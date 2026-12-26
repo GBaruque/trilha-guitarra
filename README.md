@@ -1,6 +1,6 @@
 # Trilha da guitarra
 
-App de estudo de teoria musical e guitarra, do básico ao avançado, com treinos interativos e provas que de fato cobram o conteúdo. Segue o documento da trilha de estudo (6 níveis). Cobre o diagnóstico de entrada e os níveis 1 a 4; os níveis 5 e 6 entram depois.
+App de estudo de teoria musical e guitarra, do básico ao avançado, com treinos interativos e provas que de fato cobram o conteúdo. Segue o documento da trilha de estudo (6 níveis). Cobre o diagnóstico de entrada e os níveis 1 a 5; o nível 6 entra depois.
 
 ## O que tem
 

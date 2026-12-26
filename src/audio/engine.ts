@@ -214,3 +214,24 @@ export async function playProgression(names: string[], bpm: number, loop = false
   t.start('+0.1')
   return names.length * 4 * beatSec
 }
+
+/** Bordão (tônica + quinta) e a escala do modo subindo e descendo. */
+export async function playMode(rootMidi: number, steps: number[]) {
+  await ensureAudio()
+  const now = Tone.now() + 0.05
+  const drone = [rootMidi - 12, rootMidi - 5].map((m) => Tone.Frequency(m, 'midi').toNote())
+  const melody = [...steps, 12, ...[...steps].reverse()].map((s) => rootMidi + s)
+  const step = 0.32
+  chords!.triggerAttackRelease(drone, melody.length * step + 0.5, now)
+  melody.forEach((m, i) => lead!.triggerAttackRelease(midiToFreq(m), step * 0.9, now + i * step))
+  return melody.length * step + 0.6
+}
+
+/** Toca o acorde e depois uma nota isolada. */
+export async function playChordThenNote(midis: number[], note: number) {
+  await ensureAudio()
+  const now = Tone.now() + 0.05
+  chords!.triggerAttackRelease(midis.map((m) => Tone.Frequency(m, 'midi').toNote()), 1.4, now)
+  lead!.triggerAttackRelease(midiToFreq(note), 1, now + 1.6)
+  return 2.8
+}

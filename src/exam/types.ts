@@ -22,6 +22,8 @@ export type AudioSpec =
   | { kind: 'interval'; fromMidi: number; toMidi: number }
   | { kind: 'chord'; midis: number[] }
   | { kind: 'progression'; chords: string[]; bpm: number }
+  | { kind: 'mode'; rootMidi: number; steps: number[] }
+  | { kind: 'chord-note'; midis: number[]; note: number }
 
 export interface FretMark extends FretPos {
   label?: string

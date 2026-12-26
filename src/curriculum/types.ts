@@ -36,7 +36,7 @@ export interface PracticalItem {
   /** para mode=ear: minutos para tirar a progressão */
   earMinutes?: number
   /** acompanhamento durante a gravação */
-  backing?: { kind: 'metronome' } | { kind: 'blues'; key: string; quickChange: boolean }
+  backing?: { kind: 'metronome' } | { kind: 'blues'; key: string; quickChange: boolean } | { kind: 'progression'; chords: string[] }
 }
 
 export interface Application {

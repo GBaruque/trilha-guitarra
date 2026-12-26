@@ -4,13 +4,13 @@ import { level1 } from './level1'
 import { level2 } from './level2'
 import { level3 } from './level3'
 import { level4 } from './level4'
+import { level5 } from './level5'
 import type { Level } from './types'
 
-export const LEVELS: Level[] = [level0, level1, level2, level3, level4]
+export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5]
 
-/** Níveis 5 e 6 ainda não estão no app: aparecem como "em breve". */
+/** Nível 6 ainda não estão no app: aparecem como "em breve". */
 export const UPCOMING = [
-  { id: 5, title: 'Modos, arpejos e improvisação melódica' },
   { id: 6, title: 'Avançado' },
 ]
 

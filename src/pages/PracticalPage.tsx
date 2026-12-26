@@ -268,6 +268,7 @@ function RecordCheck({ item, levelId, onStart, onFinish }: { item: PracticalItem
     await rec.start()
     if (item.backing?.kind === 'metronome' && item.bpm) await startMetronome(item.bpm)
     if (item.backing?.kind === 'blues' && item.bpm) await playBlues(item.backing.key, item.backing.quickChange, item.bpm, true)
+    if (item.backing?.kind === 'progression' && item.bpm) await playProgression(item.backing.chords, item.bpm, true)
   }
   const end = () => {
     stopAll()
@@ -277,7 +278,7 @@ function RecordCheck({ item, levelId, onStart, onFinish }: { item: PracticalItem
   const allMarked = item.rubric.every((r) => marks[r] !== undefined)
   return (
     <div>
-      {!rec.recording && !url && <button className="primary" onClick={begin}>Começar tomada (grava com metrônomo a {item.bpm} BPM)</button>}
+      {!rec.recording && !url && <button className="primary" onClick={begin}>Começar tomada (grava com {item.backing?.kind === 'metronome' ? 'metrônomo' : 'acompanhamento'} a {item.bpm} BPM)</button>}
       {rec.recording && (
         <p>
           <span className="rec-dot" /> Gravando… <button onClick={end}>Parar</button>
