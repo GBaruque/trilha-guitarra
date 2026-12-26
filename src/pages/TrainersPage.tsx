@@ -5,6 +5,7 @@ import { usePitch } from '../audio/mic'
 import QuestionView from '../components/QuestionView'
 import { qDictation, qComplete, qEnharmonic, qFindNote, qNoteAt, qSemitones, qStep, qSum, qHowMany } from '../exam/generators/level1'
 import { qBarOf, qDegreeAt, qHearBend, qHearChange, qMarkRoots, qPentaNotes, qShape1Root, qWhichChord, qWrite12 } from '../exam/generators/level2'
+import { qChordNotes, qDegreeOf, qHearInterval, qHearProgression, qHearTriad, qNameChord, qNameInterval, qNoteAtInterval, qRelative, qSignature, qTranspose, qWriteField, qWriteMajor } from '../exam/generators/level3'
 import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
@@ -20,6 +21,11 @@ export const TRAINERS: { id: string; title: string; level: number; gens: Gen[] }
   { id: 'tonica-formas', title: 'Tônicas e graus nas 5 formas', level: 2, gens: [qMarkRoots, qDegreeAt, qShape1Root] },
   { id: 'blues', title: 'Forma do blues', level: 2, gens: [qWrite12, qBarOf, qWhichChord] },
   { id: 'percepcao', title: 'Percepção: mudança de acorde e bends', level: 2, gens: [qHearChange, qHearBend] },
+  { id: 'intervalos', title: 'Intervalos no papel', level: 3, gens: [qNoteAtInterval, qNameInterval] },
+  { id: 'tonalidades', title: 'Escalas maiores, armaduras e relativas', level: 3, gens: [qWriteMajor, qSignature, qRelative] },
+  { id: 'acordes', title: 'Montar e nomear acordes', level: 3, gens: [qChordNotes, qNameChord] },
+  { id: 'campo', title: 'Campo harmônico e transposição', level: 3, gens: [qWriteField, qTranspose, qDegreeOf] },
+  { id: 'ouvido', title: 'Ouvido: intervalos, tríades e progressões', level: 3, gens: [qHearInterval, qHearInterval, qHearTriad, qHearProgression] },
 ]
 
 export function TrainerList() {

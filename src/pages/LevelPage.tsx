@@ -62,7 +62,7 @@ export default function LevelPage() {
         <div className="exam-row" key={p.id}>
           <div>
             <strong>Prática: {p.title}</strong>
-            <p className="muted">{p.mode === 'record' ? 'Gravação com rubrica' : 'Conferido pelo microfone'} · {s.itemTakesLeft[p.id]} tomadas hoje</p>
+            <p className="muted">{p.mode === 'record' ? 'Gravação com rubrica' : p.mode === 'ear' ? 'Percepção, corrigido pelo app' : 'Conferido pelo microfone'} · {s.itemTakesLeft[p.id]} tomadas hoje</p>
           </div>
           <div>
             {s.itemPassed[p.id] ? <span className="badge good">Aprovado</span> : null}{' '}

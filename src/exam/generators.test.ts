@@ -27,7 +27,7 @@ function correctResponse(q: Question): Response {
 }
 
 describe('provas geradas', () => {
-  for (const level of [1, 2]) {
+  for (const level of [1, 2, 3]) {
     it(`nível ${level}: toda resposta certa é aceita e resposta vazia é recusada (50 provas)`, () => {
       for (let seed = 1; seed <= 50; seed++) {
         const exam = buildTheoryExam(level, seed)
@@ -54,6 +54,14 @@ describe('provas geradas', () => {
     const total = e.blocks.reduce((s, b) => s + b.questions.length, 0)
     const review = e.blocks.find((b) => b.id === 'R')!.questions.length
     expect(review / total).toBeCloseTo(0.2, 1)
+  })
+
+  it('nível 3 tem 5 blocos, revisão de 20% e 80 questões principais', () => {
+    const e = buildTheoryExam(3, 11)
+    expect(e.blocks.map((b) => b.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'R'])
+    const main = e.blocks.filter((b) => b.id !== 'R').reduce((s, b) => s + b.questions.length, 0)
+    expect(main).toBe(80)
+    expect(e.blocks.at(-1)!.questions).toHaveLength(20)
   })
 
   it('duas provas com sementes diferentes não são iguais', () => {

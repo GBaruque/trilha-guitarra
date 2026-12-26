@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { playBlues, playNote, startMetronome, stopAll } from '../audio/engine'
+import { playBlues, playNote, playProgression, startMetronome, stopAll } from '../audio/engine'
+import { chordEquals, progression, PROGRESSIONS } from '../theory/harmony'
 import { usePitch, useRecorder, type PitchReading } from '../audio/mic'
 import { advanceSequence, StableNoteTracker, type SequenceProgress } from '../audio/noteTracker'
 import Tab from '../components/Tab'
@@ -179,6 +180,70 @@ function BendsCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart:
   )
 }
 
+// ---------- tirar progressão de ouvido ----------
+
+const EAR_KEYS = ['C', 'G', 'D', 'A', 'E', 'F', 'Bb']
+
+function EarCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart: () => Promise<boolean>; onFinish: (passed: boolean, detail: string) => void }) {
+  const [target, setTarget] = useState<string[] | null>(null)
+  const [answers, setAnswers] = useState<string[]>(['', '', '', ''])
+  const [endsAt, setEndsAt] = useState(0)
+  const [now, setNow] = useState(Date.now())
+  const [playing, setPlaying] = useState(false)
+  const done = useRef(false)
+
+  const submit = (timeout = false) => {
+    if (!target || done.current) return
+    done.current = true
+    stopAll()
+    const ok = !timeout && target.every((c, i) => chordEquals(answers[i], c))
+    onFinish(ok, `${timeout ? 'Tempo esgotado. ' : ''}Progressão: ${target.join(' – ')}. Sua resposta: ${answers.map((a) => a || '?').join(' – ')}.`)
+  }
+
+  useEffect(() => {
+    if (!target) return
+    const id = setInterval(() => {
+      setNow(Date.now())
+      if (Date.now() >= endsAt) submit(true)
+    }, 500)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, endsAt])
+
+  const begin = async () => {
+    if (!(await onStart())) return
+    const rng = seeded(newSeed())
+    done.current = false
+    setTarget(progression(pick(rng, EAR_KEYS), pick(rng, PROGRESSIONS).degrees))
+    setAnswers(['', '', '', ''])
+    setEndsAt(Date.now() + (item.earMinutes ?? 10) * 60_000)
+  }
+
+  if (!target) return <button className="primary" onClick={begin}>Começar tomada ({item.earMinutes} minutos)</button>
+  const left = Math.max(0, endsAt - now)
+  return (
+    <div>
+      <p>Tempo restante: <strong>{Math.floor(left / 60000)}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}</strong></p>
+      <p>
+        {playing ? (
+          <button onClick={() => { stopAll(); setPlaying(false) }}>Parar</button>
+        ) : (
+          <button className="primary" onClick={async () => { await playProgression(target, 80, true); setPlaying(true) }}>Tocar em loop</button>
+        )}
+      </p>
+      <div className="texts">
+        {answers.map((a, i) => (
+          <label key={i}>
+            <span>{i + 1}º acorde</span>
+            <input value={a} onChange={(e) => setAnswers((x) => Object.assign([...x], { [i]: e.target.value }))} autoComplete="off" spellCheck={false} />
+          </label>
+        ))}
+      </div>
+      <p><button className="primary" onClick={() => submit()}>Enviar resposta</button></p>
+    </div>
+  )
+}
+
 // ---------- gravação com rubrica ----------
 
 function RecordCheck({ item, levelId, onStart, onFinish }: { item: PracticalItem; levelId: number; onStart: () => Promise<boolean>; onFinish: (passed: boolean, detail: string, rubric: Record<string, boolean>) => void }) {
@@ -293,6 +358,8 @@ export default function PracticalPage() {
         <p className="locked">Você usou as 3 tomadas de hoje. Volte amanhã.</p>
       ) : item.mode === 'notes' ? (
         <NotesCheck key={String(last?.detail)} item={item} onStart={onStart} onFinish={onFinish} />
+      ) : item.mode === 'ear' ? (
+        <EarCheck key={String(last?.detail)} item={item} onStart={onStart} onFinish={onFinish} />
       ) : item.mode === 'bends' ? (
         <BendsCheck key={String(last?.detail)} item={item} onStart={onStart} onFinish={onFinish} />
       ) : (

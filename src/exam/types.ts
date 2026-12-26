@@ -19,6 +19,9 @@ export type AudioSpec =
   | { kind: 'rhythm'; figures: string[]; bpm: number }
   | { kind: 'blues'; key: string; quickChange: boolean; bpm: number }
   | { kind: 'bend'; fromMidi: number; toMidi: number }
+  | { kind: 'interval'; fromMidi: number; toMidi: number }
+  | { kind: 'chord'; midis: number[] }
+  | { kind: 'progression'; chords: string[]; bpm: number }
 
 export interface FretMark extends FretPos {
   label?: string

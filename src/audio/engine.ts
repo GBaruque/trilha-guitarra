@@ -3,6 +3,7 @@ import * as Tone from 'tone'
 import { fig } from '../exam/generators/rhythm'
 import { midiToFreq, parseNote, pcOf } from '../theory/notes'
 import { twelveBar, type BluesDegree } from '../theory/scales'
+import { chordMidis } from '../theory/harmony'
 
 let clickHi: Tone.Synth | null = null
 let clickLo: Tone.Synth | null = null
@@ -168,4 +169,48 @@ export async function playBend(fromMidi: number, toMidi: number) {
   lead!.frequency.setValueAtTime(midiToFreq(fromMidi), now + 0.4)
   lead!.frequency.linearRampToValueAtTime(midiToFreq(toMidi), now + 0.7)
   lead!.triggerRelease(now + 1.5)
+}
+
+// ---------- intervalos, acordes e progressões ----------
+
+export async function playInterval(fromMidi: number, toMidi: number) {
+  await ensureAudio()
+  const now = Tone.now() + 0.05
+  chords!.triggerAttackRelease(Tone.Frequency(fromMidi, 'midi').toNote(), 0.8, now)
+  chords!.triggerAttackRelease(Tone.Frequency(toMidi, 'midi').toNote(), 0.8, now + 0.9)
+  return 1.8
+}
+
+export async function playChord(midis: number[], dur = 1.6) {
+  await ensureAudio()
+  chords!.triggerAttackRelease(midis.map((m) => Tone.Frequency(m, 'midi').toNote()), dur, Tone.now() + 0.05)
+  return dur
+}
+
+/** Toca cada acorde por 1 compasso (4 tempos). `loop` repete até `stopAll()`. */
+export async function playProgression(names: string[], bpm: number, loop = false, onBar?: (bar: number) => void) {
+  await ensureAudio()
+  stopAll()
+  const t = Tone.getTransport()
+  t.bpm.value = bpm
+  const events = names.flatMap((name, bar) =>
+    [0, 1, 2, 3].map((beat) => ({ time: `${bar}:${beat}:0`, bar, beat, notes: chordMidis(name, 48) })),
+  )
+  const beatSec = 60 / bpm
+  const part = new Tone.Part((time, ev) => {
+    if (ev.beat === 0) {
+      bass!.triggerAttackRelease(Tone.Frequency(ev.notes[0] - 12, 'midi').toFrequency(), beatSec * 3.5, time)
+      if (onBar) Tone.getDraw().schedule(() => onBar(ev.bar + 1), time)
+    }
+    chords!.triggerAttackRelease(ev.notes.map((m) => Tone.Frequency(m, 'midi').toNote()), beatSec * 0.8, time)
+    click(time, ev.beat === 0)
+  }, events)
+  if (loop) {
+    part.loop = true
+    part.loopEnd = `${names.length}:0:0`
+  }
+  activeParts.push(part)
+  part.start(0)
+  t.start('+0.1')
+  return names.length * 4 * beatSec
 }
