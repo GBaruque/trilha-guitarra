@@ -3,16 +3,22 @@ import { formatDate, formatWait } from '../components/useNow'
 import { useStatuses } from '../components/useProgress'
 import { getLevel } from '../curriculum'
 import { statusLabel } from './HomePage'
+import { levelSteps } from '../components/nextStep'
+import { isModuleDone, moduleKey, useModuleRows } from '../components/useModules'
 
 export default function LevelPage() {
   const levelId = Number(useParams().levelId)
   const level = getLevel(levelId)
   const st = useStatuses()
+  const rows = useModuleRows()
   if (!level) return <p>Nível não encontrado.</p>
-  if (!st) return <p>Carregando…</p>
+  if (!st || !rows) return <p>Carregando…</p>
   const s = st.statuses.find((x) => x.levelId === levelId)!
   if (!s.studyUnlocked) return <p className="locked">Este nível ainda está bloqueado. <Link to="/">Voltar</Link></p>
   const lab = statusLabel(s)
+  const steps = levelSteps(level, s, rows, st.now)
+  const current = steps.find((x) => x.state === 'current')
+  const modsDone = level.modules.filter((m) => isModuleDone(rows.get(moduleKey(level.id, m.id)), m.id)).length
   const cooldown = s.theoryAvailableAt && s.theoryAvailableAt > st.now ? s.theoryAvailableAt - st.now : 0
 
   return (
@@ -23,21 +29,39 @@ export default function LevelPage() {
       <p>{level.goal}</p>
       <p className="muted">Pré-requisito: {level.prerequisite} Duração típica: {level.weeks}.</p>
 
+      {current?.to && (
+        <div className="next-step">
+          <div>
+            <span className="muted">Próximo passo</span>
+            <strong>{current.label}</strong>
+          </div>
+          <Link className="button primary" to={current.to}>{current.id === 'teorica' || level.practical.some((p) => p.id === current.id) ? 'Abrir' : 'Estudar'}</Link>
+        </div>
+      )}
+
       {level.modules.length > 0 && (
         <>
-          <h2>Módulos</h2>
-          <ol className="modules">
-            {level.modules.map((m) => (
-              <li key={m.id}>
-                <Link to={`/nivel/${level.id}/modulo/${m.id}`}><strong>{m.id} {m.title}</strong></Link>
-                <p className="muted">{m.summary}</p>
-              </li>
-            ))}
+          <h2>1. Estude os módulos na ordem <span className="muted">({modsDone} de {level.modules.length})</span></h2>
+          <p className="muted">Cada módulo tem explicação, exemplos em tablatura, tarefas de prática e um questionário curto no fim. Uma rotina que funciona: 30 a 45 minutos por dia, com 5 de aquecimento (palhetada e afinação), 10 de leitura e teoria, 15 a 20 nas tarefas do módulo e 5 nos treinos. Fique uma ou duas semanas em cada módulo, se precisar.</p>
+          <ol className="trail">
+            {level.modules.map((m) => {
+              const step = steps.find((x) => x.id === m.id)!
+              return (
+                <li key={m.id} className={`trail-step ${step.state}`}>
+                  <span className="trail-dot">{step.state === 'done' ? '✓' : ''}</span>
+                  <div>
+                    <Link to={`/nivel/${level.id}/modulo/${m.id}`}><strong>{m.id} {m.title}</strong></Link>
+                    <p className="muted">{m.summary}</p>
+                  </div>
+                </li>
+              )
+            })}
           </ol>
         </>
       )}
 
-      <h2>Provas</h2>
+      <h2>{level.modules.length > 0 ? '2. ' : ''}Provas do nível</h2>
+      {level.modules.length > 0 && <p className="muted">As provas são abertas a qualquer momento, mas faça depois de concluir os módulos: a teórica reprovada só libera nova tentativa em 72 horas.</p>}
       {!s.examsUnlocked && <p className="locked">{s.examsLockedReason} Você já pode estudar os módulos.</p>}
 
       {level.hasTheory && (

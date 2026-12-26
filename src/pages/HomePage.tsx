@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { formatDate } from '../components/useNow'
 import { useStatuses } from '../components/useProgress'
 import { LEVELS, UPCOMING } from '../curriculum'
+import { nextStep } from '../components/nextStep'
+import { useModuleRows } from '../components/useModules'
 import type { LevelStatus } from '../exam/rules'
 
 export function statusLabel(s: LevelStatus): { text: string; cls: string } {
@@ -18,11 +20,32 @@ export function statusLabel(s: LevelStatus): { text: string; cls: string } {
 
 export default function HomePage() {
   const st = useStatuses()
-  if (!st) return <p>Carregando…</p>
+  const rows = useModuleRows()
+  if (!st || !rows) return <p>Carregando…</p>
+  const next = nextStep(LEVELS, st.statuses, rows, st.now)
+  const fresh = rows.size === 0 && st.statuses.every((s) => !s.passed)
   return (
     <section>
       <h1>Sua trilha</h1>
-      <p>Cada nível só abre depois das provas do anterior: teórica, prática e aplicação, e uma prova de retenção 2 semanas depois.</p>
+      {next?.step.to && (
+        <div className="next-step">
+          <div>
+            <span className="muted">{fresh ? 'Comece por aqui' : 'Continuar de onde parou'} · {next.level.id === 0 ? next.level.title : `Nível ${next.level.id}`}</span>
+            <strong>{next.step.label}</strong>
+          </div>
+          <Link className="button primary" to={next.step.to}>{fresh ? 'Começar' : 'Continuar'}</Link>
+        </div>
+      )}
+      <details className="how" open={fresh}>
+        <summary>Como funciona a trilha</summary>
+        <ol>
+          <li>Comece pelo diagnóstico: ele mostra se você pode pular o nível 1.</li>
+          <li>Em cada nível, estude os módulos na ordem. Cada módulo tem explicação, exemplos, tarefas de prática com a guitarra e um questionário curto. Ele fica concluído quando você faz as tarefas e passa no questionário.</li>
+          <li>Depois dos módulos, faça as provas do nível: teórica, práticas e aplicação. Elas são exigentes de propósito, com 85% em cada bloco.</li>
+          <li>Passou, o próximo nível abre. Duas semanas depois vem uma prova de retenção curta para confirmar que o conteúdo ficou.</li>
+          <li>Os Treinos do menu servem para praticar sem pressão, quantas vezes quiser. Antes de tocar, configure a entrada em Áudio.</li>
+        </ol>
+      </details>
       <ol className="levels">
         {LEVELS.map((l) => {
           const s = st.statuses.find((x) => x.levelId === l.id)!
