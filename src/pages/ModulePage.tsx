@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import Fretboard from '../components/Fretboard'
+import ModuleFixation from '../components/ModuleFixation'
 import PentaShape from '../components/PentaShape'
 import Tab from '../components/Tab'
 import { getLevel } from '../curriculum'
@@ -29,6 +30,7 @@ export default function ModulePage() {
       <p><Link to={`/nivel/${level.id}`}>← Nível {level.id}</Link></p>
       <h1>{m.id} {m.title}</h1>
       <p className="lead">{m.summary}</p>
+      <p className="muted">Módulo {idx + 1} de {level.modules.length}. Leia, toque os exemplos e, no fim da página, faça a prática e o questionário.</p>
       {m.sections.map((s, i) => {
         switch (s.type) {
           case 'h':
@@ -51,7 +53,10 @@ export default function ModulePage() {
             return <p key={i}><Link className="button" to={s.id === 'metronomo' ? '/ferramentas/metronomo' : s.id === 'backing' ? '/ferramentas/backing' : `/treinos/${s.id}`}>{s.label}</Link></p>
         }
       })}
-      {next && <p><Link to={`/nivel/${level.id}/modulo/${next.id}`}>Próximo: {next.id} {next.title} →</Link></p>}
+      <ModuleFixation levelId={level.id} moduleId={m.id} nextTo={next ? `/nivel/${level.id}/modulo/${next.id}` : `/nivel/${level.id}`} />
+      <p>
+        {next ? <Link to={`/nivel/${level.id}/modulo/${next.id}`}>Próximo módulo: {next.id} {next.title} →</Link> : <Link to={`/nivel/${level.id}`}>Fim dos módulos: ver as provas do nível →</Link>}
+      </p>
     </article>
   )
 }

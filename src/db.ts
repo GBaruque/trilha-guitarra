@@ -13,7 +13,16 @@ export interface RecordingRow {
   blob: Blob
 }
 
+export interface ModuleRow {
+  key: string // `${levelId}:${moduleId}`
+  quizBest?: number
+  quizPassedAt?: number
+  tasks: boolean[]
+  doneAt?: number
+}
+
 export const db = new Dexie('trilha-guitarra') as Dexie & {
+  modules: EntityTable<ModuleRow, 'key'>
   theory: EntityTable<TheoryRow, 'id'>
   takes: EntityTable<TakeRow, 'id'>
   apps: EntityTable<AppRow, 'id'>
@@ -27,18 +36,27 @@ db.version(1).stores({
   recordings: 'key',
 })
 
+db.version(2).stores({
+  theory: '++id, levelId, kind, at',
+  takes: '++id, levelId, itemId, at',
+  apps: '++id, levelId, at',
+  recordings: 'key',
+  modules: 'key',
+})
+
 export async function exportProgress(): Promise<string> {
-  const [theory, takes, apps] = await Promise.all([db.theory.toArray(), db.takes.toArray(), db.apps.toArray()])
-  return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), theory, takes, apps }, null, 2)
+  const [theory, takes, apps, modules] = await Promise.all([db.theory.toArray(), db.takes.toArray(), db.apps.toArray(), db.modules.toArray()])
+  return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), theory, takes, apps, modules }, null, 2)
 }
 
 export async function importProgress(json: string) {
   const data = JSON.parse(json)
   if (data.version !== 1 || !Array.isArray(data.theory)) throw new Error('Arquivo de progresso inválido.')
-  await db.transaction('rw', db.theory, db.takes, db.apps, async () => {
-    await Promise.all([db.theory.clear(), db.takes.clear(), db.apps.clear()])
+  await db.transaction('rw', [db.theory, db.takes, db.apps, db.modules], async () => {
+    await Promise.all([db.theory.clear(), db.takes.clear(), db.apps.clear(), db.modules.clear()])
     await db.theory.bulkAdd(data.theory)
     await db.takes.bulkAdd(data.takes)
     await db.apps.bulkAdd(data.apps)
+    if (Array.isArray(data.modules)) await db.modules.bulkAdd(data.modules)
   })
 }
