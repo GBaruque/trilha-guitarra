@@ -10,6 +10,7 @@ export type Section =
   | { type: 'pentaShape'; title: string; key: string; shape: number; showDegrees?: boolean }
   | { type: 'scale'; title: string; key: string; fromFret: number; toFret: number }
   | { type: 'trainer'; id: string; label: string }
+  | { type: 'chords'; title?: string; names: string[] }
 
 export interface Module {
   id: string
