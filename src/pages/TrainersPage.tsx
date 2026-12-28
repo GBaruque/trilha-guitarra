@@ -9,7 +9,7 @@ import { qChordNotes, qDegreeOf, qHearInterval, qHearProgression, qHearTriad, qN
 import { analysisQuestions, qBorrowedChord, qDegree7, qField7, qFindBorrowed, qHarmonicV, qHearBorrowed, qHearSeventh, qMinorField, qRaisedNote, qSeventhNotes } from '../exam/generators/level4'
 import { qArpeggio, qCharacteristic, qGuideTones, qHearChordTone, qHearMode, qModeForVamp, qModeScale, qParent, qScaleForChord } from '../exam/generators/level5'
 import { qCommonCount, qNewKey, qPivot, qReharm, qResolveSecDom, qSameFunction, qWriteSecDom } from '../exam/generators/level6'
-import { qHearMajorMinorOpen, qOpenChordFinger, qWhichOpenChord } from '../exam/generators/level0'
+import { qHearMajorMinorOpen, qOpenChordString, qWhichOpenChord } from '../exam/generators/level0'
 import { newSeed } from '../exam/exams'
 import { pick, seeded, type Rng } from '../exam/rng'
 import type { Question, Response } from '../exam/types'
@@ -20,7 +20,7 @@ import { ChordSwitchTrainer } from './ChordSwitchTrainer'
 type Gen = (rng: Rng, id: string) => Question
 
 export const TRAINERS: { id: string; title: string; level: number; gens: Gen[] }[] = [
-  { id: 'acordes-abertos', title: 'Acordes abertos: formas e som', level: 0, gens: [qWhichOpenChord, qWhichOpenChord, qOpenChordFinger, qHearMajorMinorOpen] },
+  { id: 'acordes-abertos', title: 'Acordes abertos: formas e som', level: 0, gens: [qWhichOpenChord, qWhichOpenChord, qOpenChordString, qHearMajorMinorOpen] },
   { id: 'nota-no-braco', title: 'Nota no braço (cordas 6 e 5)', level: 1, gens: [qNoteAt, qNoteAt, qFindNote] },
   { id: 'tom-semitom', title: 'Tom, semitom e enarmonia', level: 1, gens: [qStep, qSemitones, qEnharmonic] },
   { id: 'ritmo', title: 'Ritmo e ditado rítmico', level: 1, gens: [qDictation, qSum, qHowMany, qComplete] },
