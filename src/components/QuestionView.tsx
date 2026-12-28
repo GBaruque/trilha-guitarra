@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { playBend, playBlues, playChord, playChordThenNote, playInterval, playMode, playProgression, playRhythm, stopAll } from '../audio/engine'
 import type { Question, Response } from '../exam/types'
 import Fretboard, { togglePos } from './Fretboard'
+import { toLetters } from '../theory/notation'
 
 interface Props {
   q: Question
@@ -35,9 +36,9 @@ export default function QuestionView({ q, onSubmit, maxPlays = 3, submitLabel = 
   const response = (): Response => {
     switch (q.input.kind) {
       case 'text':
-        return { text }
+        return { text: toLetters(text) }
       case 'texts':
-        return { texts }
+        return { texts: texts.map(toLetters) }
       case 'fretboard':
         return { positions }
       case 'choice':

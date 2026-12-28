@@ -89,7 +89,7 @@ export const level5: Level = {
         { type: 'list', items: [
           'Pentatônica maior sobre o I7: em A, a pentatônica de F#m (A B C# E F#). Soa mais "doce".',
           'Misturar a b3 (C) e a 3 (C#) no mesmo lick: o bend de C até C# é o som clássico do blues.',
-          'Mixolídio no I7: A mixolídio (A B C# D E F# G) contém todas as notas de A7.',
+          'Mixolídio no I7: o modo A mixolídio (A B C# D E F# G) contém todas as notas de A7.',
           'Seguir o acorde: no IV7 (D7), mire o F# e o C; no V7 (E7), mire o G# e o D.',
         ] },
         { type: 'tip', text: 'Exercício: improvise 3 voltas de blues em A mudando a nota-alvo a cada acorde. Grave e confira se dá para "ouvir" a troca de acorde só pelo seu solo.' },

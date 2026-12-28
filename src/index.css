@@ -154,3 +154,6 @@ input[type='range'] { width: 100%; padding: 0; }
 .beats { display: flex; gap: 0.5rem; margin: 1rem 0; }
 .beats span { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--panel-2); }
 .beats span.on { background: var(--accent); }
+
+.notation-toggle { margin-left: auto; }
+.notation-toggle select { font-size: 0.85rem; }
