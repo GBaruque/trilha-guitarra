@@ -13,6 +13,7 @@ import { pick, seeded } from '../exam/rng'
 import { newSeed } from '../exam/exams'
 import { midiAt, midiToFreq, pcName, centsBetween } from '../theory/notes'
 import { LevelMeter } from './AudioPage'
+import { toLetters } from '../theory/notation'
 
 export const RUBRIC: Record<RubricId, { title: string; pass: string; fail: string }> = {
   tempo: { title: 'Tempo', pass: 'As notas caem no clique do começo ao fim, sem acelerar nem atrasar.', fail: 'Desvio audível de meio tempo ou mais, ou parei e recomecei.' },
@@ -199,7 +200,7 @@ function EarCheck({ item, onStart, onFinish }: { item: PracticalItem; onStart: (
     if (!target || done.current) return
     done.current = true
     stopAll()
-    const ok = !timeout && target.every((c, i) => chordEquals(answers[i], c))
+    const ok = !timeout && target.every((c, i) => chordEquals(toLetters(answers[i]), c))
     onFinish(ok, `${timeout ? 'Tempo esgotado. ' : ''}Progressão: ${target.join(' – ')}. Sua resposta: ${answers.map((a) => a || '?').join(' – ')}.`)
   }
 

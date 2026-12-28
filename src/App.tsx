@@ -1,6 +1,7 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import ApplicationPage from './pages/ApplicationPage'
 import AudioPage from './pages/AudioPage'
+import { NotationLayer, NotationToggle } from './components/NotationLayer'
 import ExamPage from './pages/ExamPage'
 import HomePage from './pages/HomePage'
 import LevelPage from './pages/LevelPage'
@@ -12,6 +13,7 @@ import { Trainer, TrainerList, TunerPage } from './pages/TrainersPage'
 export default function App() {
   return (
     <HashRouter>
+      <NotationLayer />
       <header className="top">
         <NavLink to="/" className="brand">Trilha da guitarra</NavLink>
         <nav>
@@ -23,6 +25,7 @@ export default function App() {
           <NavLink to="/ferramentas/audio">Áudio</NavLink>
           <NavLink to="/progresso">Progresso</NavLink>
         </nav>
+        <NotationToggle />
       </header>
       <main>
         <Routes>

@@ -1,4 +1,5 @@
 import type { Level } from './types'
+import { raw } from '../theory/notation'
 
 const RIFF_PROVA = `Riff da prova (100 BPM, PM = palm mute, cada traço é uma colcheia)
 
@@ -47,7 +48,7 @@ export const level1: Level = {
       title: 'As 12 notas e o braço',
       summary: 'Notas naturais, sustenidos e bemóis, tom e semitom, e como achar qualquer nota nas cordas 6 e 5.',
       sections: [
-        { type: 'p', text: 'A música ocidental usa só 12 sons diferentes, que se repetem em oitavas. Sete deles têm nome próprio, as notas naturais: C (dó), D (ré), E (mi), F (fá), G (sol), A (lá) e B (si).' },
+        { type: 'p', text: `A música ocidental usa só 12 sons diferentes, que se repetem em oitavas. Sete deles têm nome próprio, as notas naturais. Há duas formas de escrever esses nomes: a notação silábica (dó, ré, mi, fá, sol, lá, si) e a notação alfabética, também chamada de cifra (${raw('C, D, E, F, G, A, B')}, na mesma ordem). Cifras de acordes usam sempre letras, e é o que você vai ver na maioria das tablaturas e revistas. No menu do app você escolhe qual das duas aparece.` },
         { type: 'p', text: 'Entre as notas naturais existem notas "do meio", com sustenido (#, meio tom acima) ou bemol (b, meio tom abaixo). O som entre C e D pode ser chamado de C# ou Db: mesmo som, dois nomes. Isso se chama enarmonia.' },
         { type: 'h', text: 'Tom e semitom' },
         { type: 'p', text: 'Na guitarra, cada casa equivale a um semitom (meio tom). Duas casas são um tom. A sequência completa das 12 notas, de semitom em semitom, é:' },
