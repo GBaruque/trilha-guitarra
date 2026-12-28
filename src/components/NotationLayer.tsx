@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getTheme, setTheme, type Theme } from './theme'
 import { getNotation, onNotationChange, setNotation, toSyllabic, type Notation } from '../theory/notation'
 
 // A notação silábica é aplicada sobre o texto já renderizado: o conteúdo,
@@ -67,12 +68,27 @@ export function NotationLayer() {
 
 export function NotationToggle() {
   const n = useNotation()
+  const [theme, setT] = useState<Theme>(getTheme())
   return (
-    <label className="notation-toggle" data-raw title="Notação dos nomes das notas">
-      <select value={n} onChange={(e) => setNotation(e.target.value as Notation)} aria-label="Notação das notas">
+    <div className="top-settings" data-raw>
+      <select value={n} onChange={(e) => setNotation(e.target.value as Notation)} aria-label="Notação das notas" title="Notação dos nomes das notas">
         <option value="alfabetica">C D E (alfabética)</option>
         <option value="silabica">Dó Ré Mi (silábica)</option>
       </select>
-    </label>
+      <select
+        value={theme}
+        onChange={(e) => {
+          const t = e.target.value as Theme
+          setT(t)
+          setTheme(t)
+        }}
+        aria-label="Tema"
+        title="Tema"
+      >
+        <option value="sistema">Tema do sistema</option>
+        <option value="escuro">Tema escuro</option>
+        <option value="claro">Tema claro</option>
+      </select>
+    </div>
   )
 }
