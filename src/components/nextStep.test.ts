@@ -38,7 +38,7 @@ describe('trilha guiada', () => {
   })
 })
 
-import { qHearMajorMinorOpen, qOpenChordFinger, qWhichOpenChord } from '../exam/generators/level0'
+import { qHearMajorMinorOpen, qOpenChordString, qWhichOpenChord } from '../exam/generators/level0'
 import { seeded } from '../exam/rng'
 import { openChordMidis, OPEN_CHORDS } from '../theory/openChords'
 
@@ -53,9 +53,9 @@ describe('diagnóstico', () => {
       const a = qWhichOpenChord(rng, 'a')
       const opts = (a.input as { options: string[] }).options
       expect(a.check({ choice: opts.indexOf(a.expected) })).toBe(true)
-      const b = qOpenChordFinger(rng, 'b')
-      expect(b.check({ texts: b.expected.split(' ') })).toBe(true)
-      expect(b.check({ texts: ['9', '9'] })).toBe(false)
+      const b = qOpenChordString(rng, 'b')
+      expect(b.check({ text: b.expected.split(' ')[0] })).toBe(true)
+      expect(b.check({ text: '9' })).toBe(false)
       const c = qHearMajorMinorOpen(rng, 'c')
       const o2 = (c.input as { options: string[] }).options
       expect(c.check({ choice: o2.indexOf(c.expected) })).toBe(true)

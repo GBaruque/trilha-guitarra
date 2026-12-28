@@ -8,7 +8,7 @@ export function qWhichOpenChord(rng: Rng, id: string): Question {
   return {
     id,
     block: 'A',
-    prompt: 'Qual acorde é este? (os números são os dedos; corda sem marca não é tocada, marca na casa 0 é corda solta)',
+    prompt: 'Qual acorde é este? (os números são uma sugestão de dedos; corda sem marca não é tocada, marca na casa 0 é corda solta)',
     timeLimitSec: 30,
     input: { kind: 'choice', options },
     fretboard: { fromFret: 0, toFret: 4, marks: openChordMarks(c) },
@@ -17,18 +17,20 @@ export function qWhichOpenChord(rng: Rng, id: string): Question {
   }
 }
 
-export function qOpenChordFinger(rng: Rng, id: string): Question {
+/** Onde soa cada corda no acorde: casa apertada, solta ou não tocada (sem cobrar qual dedo). */
+export function qOpenChordString(rng: Rng, id: string): Question {
   const c = pick(rng, OPEN_CHORDS)
-  const strings = [...c.fingers].map((f, i) => ({ f, string: 6 - i, fret: c.frets[i] })).filter((x) => x.f !== '-')
-  const s = pick(rng, strings)
+  const i = pick(rng, [0, 1, 2, 3, 4, 5])
+  const f = c.frets[i]
+  const answer = f === 'x' ? 'x' : f
   return {
     id,
     block: 'A',
-    prompt: `No acorde ${c.name} aberto, qual dedo fica na corda ${s.string}, e em qual casa? (responda dedo e casa, ex.: 2 e 3)`,
+    prompt: `No acorde ${c.name} aberto, o que acontece na corda ${6 - i}? Responda o número da casa apertada, 0 para corda solta ou x se ela não é tocada.`,
     timeLimitSec: 30,
-    input: { kind: 'texts', labels: ['dedo', 'casa'] },
-    check: (r) => Number(r.texts?.[0]) === Number(s.f) && Number(r.texts?.[1]) === Number(s.fret),
-    expected: `${s.f} ${s.fret}`,
+    input: { kind: 'text', placeholder: 'casa, 0 ou x' },
+    check: (r) => (r.text ?? '').trim().toLowerCase() === answer,
+    expected: answer === 'x' ? 'x (não é tocada)' : answer === '0' ? '0 (corda solta)' : answer,
   }
 }
 
